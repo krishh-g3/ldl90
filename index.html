@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2E7D32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>LDL 90 Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--g:#2E7D32;--g2:#E8F5E9;--a:#D97706;--a2:#FEF3C7;--r:#C62828;--r2:#FDECEA;--n:#94A3B8;--ink:#1F2937;--mut:#6B7280;--line:#E5E7EB;--bg:#F7F8F7;--card:#fff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:650;flex:1}
+header .pill{font-size:12px;background:var(--g2);color:var(--g);padding:3px 10px;border-radius:99px;font-weight:600}
+main{padding:12px 12px 96px;max-width:720px;margin:0 auto}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav#tabs button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:10.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#tabs button svg{width:22px;height:22px}
+nav#tabs button.on{color:var(--g);font-weight:650}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:650}
+.card h3{font-size:13px;margin:12px 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile .lab{font-size:12px;color:var(--mut)}
+.tile .val{font-size:20px;font-weight:700;margin:2px 0}
+.tile .val small{font-size:12px;font-weight:500;color:var(--mut)}
+.bar{height:7px;background:#EEF0F2;border-radius:9px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:9px}
+.mut{color:var(--mut);font-size:12.5px}
+.big{font-size:30px;font-weight:750}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;font-weight:550;cursor:pointer}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.sm{padding:5px 9px;font-size:12.5px;border-radius:8px}
+.btn.dan{color:var(--r);border-color:#F3C4C4}
+.btn.ghost{border-color:transparent;background:none}
+.btn:disabled{opacity:.45}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:6px;font-weight:600;vertical-align:middle}
+.t-est{background:#EEF2FF;color:#4338CA}.t-man{background:#F3E8FF;color:#7E22CE}.t-ok{background:var(--g2);color:var(--g)}.t-amb{background:var(--a2);color:#92400E}.t-red{background:var(--r2);color:var(--r)}.t-n{background:#F1F5F9;color:#475569}
+.list>div{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.list>div:first-child{border-top:0}
+.list .nm{font-weight:550}
+input,select,textarea{font:inherit;font-size:15px;border:1px solid #D1D5DB;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+label.f{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.warn{background:var(--r2);color:var(--r);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:550;margin-top:10px}
+.note{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#475569}
+.datebar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.datebar input{flex:1;text-align:center;font-weight:600}
+.task{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.task b{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.task .y{background:var(--g);color:#fff}.task .x{background:#EEF0F2;color:#9CA3AF}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart .grid{stroke:#EEF0F2;stroke-width:1}
+svg.chart text{font-size:9px;fill:#6B7280}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{color:var(--mut);font-weight:600;font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.sheet{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 8px;font-size:17px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 14px;border-radius:10px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90vw}
+#toast.show{opacity:1}
+.pick>div{padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+.pick>div:active{background:#F3F4F6}
+.ring{width:84px;height:84px;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal div{border-radius:9px;padding:6px 2px;font-size:11px;border:1px solid var(--line)}
+.cal .d{font-weight:700;font-size:12px}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;padding:0 6mm;font-size:11px}
+  #print h1{font-size:18px}#print h2{font-size:14px;margin:14px 0 6px}
+  #print table{width:100%;border-collapse:collapse}#print td,#print th{border:1px solid #ccc;padding:3px 4px;text-align:right}
+  #print td:first-child,#print th:first-child{text-align:left}
+  #print .pb{page-break-before:always}
+  #print svg{width:120mm;max-width:100%}
+}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">LDL 90</h1><span class="pill" id="dayPill"></span></header>
+<main id="view"></main>
+<nav id="tabs"></nav>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<div id="print"></div>
+<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+// Hosting: keep sw.js, manifest.webmanifest and icons beside this file.
+/* ============================================================
+   LDL 90 Tracker — single-file, offline-first, localStorage.
+   Lifestyle monitoring only. Not medical advice.
+   ============================================================ */
+const KEY = 'ldl90_v1';
+const DISCLAIMER = 'For lifestyle monitoring only. It does not replace medical advice or prescribed medication, and it does not predict cholesterol results. Review your lipid profile with your doctor.';
+
+/* ---------- constants ---------- */
+const CAT = {cereal:'Cereals & tiffin',oats:'Oats (dry weight)',millet:'Millets & ragi',pulses:'Pulses, dal & sambar',veg:'Vegetables & keerai',fruit:'Fruits',nuts:'Nuts',flax:'Flaxseed',dairy:'Dairy',nonveg:'Fish, chicken & egg',chutney:'Chutneys',oil:'Oils & ghee',other:'Other'};
+const MEALS = [['breakfast','Breakfast'],['lunch','Lunch'],['afternoon','Afternoon'],['evening','Evening'],['dinner','Dinner'],['other','Other']];
+const MEAL_CODE = {B:'breakfast',L:'lunch',A:'afternoon',E:'evening',D:'dinner'};
+const VEG_SERVING_G = 80, FRUIT_SERVING_G = 100;
+const EX = { // MET values (Compendium of Physical Activities, approximate)
+  brisk:{l:'Brisk walking',met:4.3,s:false}, walk:{l:'Walking',met:3.5,s:false}, easy:{l:'Easy walking',met:2.8,s:false},
+  cycle:{l:'Cycling (moderate)',met:6.8,s:false}, dumbbell:{l:'Dumbbell workout',met:3.5,s:true}, stretch:{l:'Stretching',met:2.3,s:false},
+  other:{l:'Other activity',met:3.0,s:false}
+};
+// getDay(): 0=Sun..6=Sat
+const PLAN = {1:[['brisk',30]],2:[['walk',20],['dumbbell',20]],3:[['cycle',40]],4:[['walk',30]],5:[['walk',20],['dumbbell',20]],6:[['cycle',40]],0:[['easy',15],['stretch',5]]};
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const DEF_SETTINGS = {start:null,kcal:2000,sat:13,fibMin:25,fibMax:30,prot:55,oatsMin:40,oatsMax:50,flax:10,veg:2,fruitMin:1,fruitMax:2,nutsMin:20,nutsMax:30,water:2500,weight:58,
+  rem:{breakfast:'08:00',lunch:'13:00',afternoon:'16:00',evening:'18:00',dinner:'20:30',exercise:'06:30'}};
+
+/* Seed food DB. Values per 100 g (or 100 ml). ALL are estimates unless noted —
+   [name, cat, meals, kcal, fat, satFat, protein, carbs, fibre, servingG, servingLabel, pieceG, unit, transFat, note] */
+const SEED = [
+ ['Idli','cereal','B D',140,0.4,0.1,4.5,29,1.2,80,'2 idli',40],
+ ['Plain dosa (little oil)','cereal','B D',168,3.7,0.7,3.9,29,1.0,80,'1 dosa',80,'g',null,'Oil used changes fat a lot'],
+ ['Oats, rolled (dry)','oats','B',389,6.9,1.2,16.9,66,10.6,40,'40 g dry',null,'g',null,'Log the DRY weight; log milk separately'],
+ ['Ven pongal (with ghee)','cereal','B',140,5,2.8,4,20,1.2,200,'1 cup ~200 g',null,'g',null,'Ghee drives the saturated fat'],
+ ['Rava upma','cereal','B',135,4.5,0.8,3,20,1.5,200,'1 cup ~200 g'],
+ ['Ragi flour (dry)','millet','B D',328,1.3,0.3,7.3,72,11.2,30,'30 g'],
+ ['Ragi dosa','millet','B D',160,3.5,0.6,4,27,3.5,80,'1 dosa',80],
+ ['Ragi kali / koozh (cooked)','millet','B L',95,0.4,0.1,2.1,20,3.2,200,'1 bowl'],
+ ['Millet rice (foxtail/kambu), cooked','millet','L D',120,1.0,0.2,3.5,23,2.0,150,'1 cup'],
+ ['Millet upma / pongal (no ghee)','millet','B D',125,3,0.5,3.5,20,2.5,200,'1 cup'],
+ ['Sambar','pulses','B L D',65,2,0.3,3,8.5,2,150,'1 bowl ~150 g'],
+ ['Coconut chutney','chutney','B D',200,17,14,2.5,8,4.5,30,'2 tbsp ~30 g',null,'g',null,'Coconut fat is mostly saturated'],
+ ['Tomato / onion chutney','chutney','B D',90,5,0.8,1.5,9,2,30,'2 tbsp'],
+ ['Mint / coriander chutney','chutney','B D',60,2.5,0.4,2,7,3,30,'2 tbsp'],
+ ['White rice (cooked)','cereal','L D',130,0.3,0.1,2.7,28,0.4,150,'1 cup ~150 g'],
+ ['Brown / hand-pound rice (cooked)','cereal','L D',123,1,0.3,2.7,26,1.6,150,'1 cup'],
+ ['Arai keerai (cooked, little oil)','veg','L D',55,2,0.3,3,5,2.5,100,'1 serving ~100 g'],
+ ['Mulai keerai (cooked, little oil)','veg','L D',55,2,0.3,3.2,5.5,2.5,100,'1 serving ~100 g'],
+ ['Murungai keerai (cooked)','veg','L D',75,2.5,0.4,5,8.5,2.5,100,'1 serving ~100 g'],
+ ['Keerai kootu (with dal)','veg','L',85,2.5,0.8,4.5,10,3,150,'1 bowl'],
+ ['Rasam','pulses','L',25,0.8,0.1,1,3.5,0.5,150,'1 bowl'],
+ ['Kootu (veg + dal, some coconut)','veg','L D',90,3,1.5,4,11,3,150,'1 bowl'],
+ ['Vegetable poriyal (with coconut)','veg','L D',85,4.5,2.5,2,9,3,100,'1 serving'],
+ ['Vegetable poriyal (no coconut)','veg','L D',65,3,0.5,2,8,3,100,'1 serving'],
+ ['Dal / paruppu (cooked)','pulses','L D',116,2.5,0.4,7,17,4,150,'1 bowl'],
+ ['Mixed vegetables (boiled/steamed)','veg','L D',50,0.3,0.05,2,9,3,80,'1 serving 80 g'],
+ ['Salad (cucumber, carrot, tomato)','veg','L D',22,0.2,0,1,4.5,1.5,80,'1 serving 80 g'],
+ ['Milky Mist plain curd','dairy','A L',62,3,1.9,3.5,4.5,0,100,'100 g',null,'g',0.05,'Fat, sat fat & trans fat from your pack label. kcal, protein & carbs are estimates — correct them from the label.'],
+ ['Buttermilk / moru (diluted, salted)','dairy','A L',15,0.75,0.48,0.9,1.2,0,200,'1 glass 200 ml',null,'ml'],
+ ['Toned milk (3% fat)','dairy','B',58,3,1.9,3.1,4.7,0,150,'1 cup 150 ml',null,'ml'],
+ ['Coffee / tea with toned milk + sugar','dairy','B E',45,1.2,0.8,1.2,7,0,120,'1 cup',null,'ml'],
+ ['Banana','fruit','A E',89,0.3,0.1,1.1,23,2.6,100,'1 medium',100],
+ ['Apple','fruit','A E',52,0.2,0.03,0.3,14,2.4,150,'1 medium',150],
+ ['Guava','fruit','A E',68,1,0.3,2.6,14,5.4,100,'1 medium',100],
+ ['Papaya','fruit','A E',43,0.3,0.1,0.5,11,1.7,150,'1 cup'],
+ ['Orange / sathukudi','fruit','A E',47,0.1,0,0.9,12,2.4,130,'1 medium',130],
+ ['Pomegranate','fruit','A E',83,1.2,0.1,1.7,19,4,100,'1/2 cup'],
+ ['Almonds','nuts','A E',579,49.9,3.8,21.2,21.6,12.5,10,'8 almonds',1.2],
+ ['Walnuts','nuts','A E',654,65.2,6.1,15.2,13.7,6.7,10,'4 halves',2.5],
+ ['Roasted peanuts','nuts','E',585,49.7,6.9,23.7,21.5,8,20,'small handful'],
+ ['Roasted flaxseed (ground)','flax','B E',534,42.2,3.7,18.3,28.9,27.3,10,'1 tbsp ~10 g'],
+ ['Chickpea sundal','pulses','E',150,4,1.5,7.5,21,6.5,100,'1 cup'],
+ ['Green gram sundal','pulses','E',120,2.5,1.2,7,18,5.5,100,'1 cup'],
+ ['Chickpeas, boiled','pulses','E L',164,2.6,0.27,8.9,27.4,7.6,100,'1/2 cup'],
+ ['Green gram (whole), boiled','pulses','E',105,0.4,0.1,7,19,7.6,100,'1/2 cup'],
+ ['Chapati (no ghee)','cereal','D',264,3.7,0.6,9.5,50,6,40,'1 chapati',40],
+ ['Vegetable curry','veg','D L',90,5,0.8,2,10,3,150,'1 bowl'],
+ ['Vegetable soup (clear)','veg','D',30,0.5,0.1,1.2,5,1.5,250,'1 bowl 250 ml',null,'ml'],
+ ['Sardine / mathi (curry or grilled)','nonveg','L D',180,10,3,22,0,0,100,'2 pieces ~100 g'],
+ ['Fish curry (lean fish)','nonveg','L D',120,4,1,18,3,0.3,120,'1 serving'],
+ ['Fish fry','nonveg','L D',220,12,2.5,20,6,0.3,100,'1 serving',null,'g',null,'Frying oil varies'],
+ ['Chicken curry (skinless)','nonveg','L D',150,8,2,15,4,1,150,'1 serving'],
+ ['Chicken breast (grilled, skinless)','nonveg','L D',165,3.6,1,31,0,0,100,'100 g'],
+ ['Egg, boiled','nonveg','B D',155,10.6,3.3,12.6,1.1,0,50,'1 egg',50],
+ ['Egg white, boiled','nonveg','B D',52,0.2,0,10.9,0.7,0,33,'1 white',33],
+ ['Ghee','oil','B L D',900,99.8,62,0,0,0,5,'1 tsp ~5 g'],
+ ['Coconut oil','oil','L D',892,99,82.5,0,0,0,5,'1 tsp ~5 g'],
+ ['Groundnut oil','oil','L D',884,100,17,0,0,0,5,'1 tsp ~5 g'],
+ ['Gingelly (sesame) oil','oil','L D',884,100,14,0,0,0,5,'1 tsp ~5 g'],
+ ['Sunflower oil','oil','L D',884,100,10,0,0,0,5,'1 tsp ~5 g'],
+];
+
+/* ---------- date utils (local dates as 'YYYY-MM-DD') ---------- */
+function today(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function toUTC(s){const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d);}
+function addDays(s,n){return new Date(toUTC(s)+n*864e5).toISOString().slice(0,10);}
+function diffDays(a,b){return Math.round((toUTC(b)-toUTC(a))/864e5);}
+function dow(s){return new Date(toUTC(s)).getUTCDay();}
+function nice(s){const d=new Date(toUTC(s));return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}
+function short(s){const d=new Date(toUTC(s));return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'});}
+
+/* ---------- misc utils ---------- */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function r1(v){return Math.round((+v||0)*10)/10;}
+function fmt(v,d=1){if(v==null||isNaN(v))return '–';const p=Math.pow(10,d);return String(Math.round(v*p)/p);}
+function num(v){if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n;}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- state ---------- */
+let S;
+let UI = {tab:'dash', date:today(), foodView:'diary', week:null, dbq:'', dbcat:'', add:null};
+
+function seedFood(a,i){
+  const [name,cat,meals,kcal,fat,sat,prot,carb,fib,servG,servL,pieceG,unit,trans,note]=a;
+  return {id:'s'+i,name,cat,meals:meals.split(' ').map(c=>MEAL_CODE[c]).filter(Boolean),kcal,fat,sat,trans:trans??null,unsat:null,prot,carb,fib,
+    servG,servL,pieceG:pieceG??null,unit:unit||'g',est:true,note:note||'',custom:false};
+}
+function baseline(start){
+  return {id:'base',date:start,label:'Baseline (latest reported)',base:true,tc:245,ldl:185,ldlApprox:true,hdl:40,tg:null,nonhdl:null,hba1c:5.5,fg:99,
+    note:'LDL reported as approx. 180–190 mg/dL — update with the exact value from your lab report.'};
+}
+function fresh(){
+  const t=today();
+  return {v:1,settings:{...DEF_SETTINGS,rem:{...DEF_SETTINGS.rem},start:t},foods:SEED.map(seedFood),entries:[],ex:[],days:{},lipids:[baseline(t)]};
+}
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);normalize();return;}}catch(e){console.warn(e);}
+  S=fresh();save();
+}
+function normalize(){
+  S.settings={...DEF_SETTINGS,...(S.settings||{})};S.settings.rem={...DEF_SETTINGS.rem,...(S.settings.rem||{})};
+  if(!S.settings.start)S.settings.start=today();
+  S.foods=S.foods||[];S.entries=S.entries||[];S.ex=S.ex||[];S.days=S.days||{};S.lipids=S.lipids||[];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Could not save — storage blocked or full. Export a backup.');}}
+
+/* ---------- programme ---------- */
+function pDay(date){return diffDays(S.settings.start,date)+1;}
+function pWeek(day){return Math.min(13,Math.max(1,Math.ceil(day/7)));}
+function dayLabel(date){const d=pDay(date);if(d<1)return 'Starts '+short(S.settings.start);if(d>90)return 'Programme complete';return 'Day '+d+' / 90';}
+
+/* ---------- nutrition engine ---------- */
+function gramsFor(food,qty,unit){
+  qty=+qty||0;
+  if(unit==='piece')return qty*(food.pieceG||food.servG);
+  if(unit==='serving')return qty*food.servG;
+  return qty; // g or ml (1 ml treated as 1 g for these foods)
+}
+function nutr(food,grams){
+  const f=grams/100;
+  const o={kcal:food.kcal*f,fat:food.fat*f,sat:food.sat*f,prot:food.prot*f,carb:food.carb*f,fib:food.fib*f,
+    trans:food.trans==null?null:food.trans*f,unsat:food.unsat==null?null:food.unsat*f};
+  return o;
+}
+function unsatOf(e){return e.unsat!=null?e.unsat:Math.max(0,(e.fat||0)-(e.sat||0)-(e.trans||0));}
+function foodById(id){return S.foods.find(f=>f.id===id);}
+
+function totals(date){
+  const t={kcal:0,fat:0,sat:0,trans:0,unsat:0,prot:0,carb:0,fib:0,oats:0,flax:0,veg:0,fruit:0,nuts:0,n:0,est:false};
+  for(const e of S.entries){ if(e.date!==date)continue;
+    t.n++;t.kcal+=e.kcal;t.fat+=e.fat;t.sat+=e.sat;t.trans+=e.trans||0;t.unsat+=unsatOf(e);t.prot+=e.prot;t.carb+=e.carb;t.fib+=e.fib;
+    if(e.est)t.est=true;
+    if(e.cat==='oats')t.oats+=e.grams; if(e.cat==='flax')t.flax+=e.grams; if(e.cat==='nuts')t.nuts+=e.grams;
+    if(e.cat==='veg')t.veg+=e.grams/VEG_SERVING_G; if(e.cat==='fruit')t.fruit+=e.grams/FRUIT_SERVING_G;
+  }
+  return t;
+}
+function dayRec(date){return S.days[date]||{water:0,weight:null,rest:false};}
+function setDay(date,patch){S.days[date]={...dayRec(date),...patch};save();}
+
+/* ---------- exercise ---------- */
+function planFor(date){return PLAN[dow(date)]||[];}
+function kcalBurn(type,min){return (EX[type]?.met||3)*S.settings.weight*min/60;}
+function exDay(date){
+  const logs=S.ex.filter(l=>l.date===date);
+  const plan=planFor(date);
+  const planMin=plan.reduce((a,p)=>a+p[1],0), planStr=plan.filter(p=>EX[p[0]].s).reduce((a,p)=>a+p[1],0);
+  let min=0,str=0,kcal=0;
+  for(const l of logs){min+=l.min;kcal+=l.kcal;if(EX[l.type]?.s)str+=l.min;}
+  const rest=dayRec(date).rest;
+  const met=rest||(min>=planMin&&str>=planStr&&min>0);
+  return {logs,plan,planMin,planStr,min,str,cardio:min-str,kcal,rest,met};
+}
+function progressionTip(week){
+  if(week<=2)return 'Weeks 1–2: build the habit. Do the plan as written at a comfortable pace; aim to complete every session.';
+  if(week<=4)return 'Weeks 3–4: add 5 minutes to two walking days. Dumbbells: move from 2 to 3 sets of 10–12 reps with good form.';
+  if(week<=8)return 'Weeks 5–8: add short brisk intervals (2 min faster / 2 min easy) to walks, and 10 more minutes to one cycling day. Raise dumbbell weight only when 12 reps feel easy.';
+  return 'Weeks 9–13: hold 150+ minutes/week of moderate activity plus 2 strength days. Keep consistency rather than adding intensity before your review.';
+}
+const SAFETY = ['Warm up for 5 minutes and cool down with stretching.','Carry water; avoid peak-heat hours for outdoor walks and cycling.',
+ 'Stop and seek medical help at once for chest pain or pressure, unusual breathlessness, dizziness or palpitations.',
+ 'Breathe out while lifting; do not hold your breath on dumbbell reps.','Increase duration or load gradually, one change at a time. Check with your doctor before a big jump in intensity.',
+ 'Wear a helmet for cycling.'];
+
+/* ---------- daily tasks / compliance ---------- */
+function tasks(date){
+  const st=S.settings,t=totals(date),x=exDay(date),d=dayRec(date);
+  const L=[
+    {k:`Saturated fat ≤ ${st.sat} g`,ok:t.n>0&&t.sat<=st.sat,v:fmt(t.sat)+' g'},
+    {k:`Fibre ≥ ${st.fibMin} g`,ok:t.fib>=st.fibMin,v:fmt(t.fib)+' g'},
+    {k:`Oats ${st.oatsMin}–${st.oatsMax} g`,ok:t.oats>=st.oatsMin,v:fmt(t.oats,0)+' g'},
+    {k:`Ground flaxseed ${st.flax} g`,ok:t.flax>=st.flax*0.9,v:fmt(t.flax,0)+' g'},
+    {k:`Vegetables ≥ ${st.veg} servings`,ok:t.veg>=st.veg,v:fmt(t.veg)},
+    {k:`Whole fruit ${st.fruitMin}–${st.fruitMax} servings`,ok:t.fruit>=st.fruitMin,v:fmt(t.fruit)},
+    {k:`Nuts ${st.nutsMin}–${st.nutsMax} g`,ok:t.nuts>=st.nutsMin,v:fmt(t.nuts,0)+' g'},
+    {k:`Water ≥ ${(st.water/1000).toFixed(1)} L`,ok:d.water>=st.water,v:(d.water/1000).toFixed(2)+' L'},
+    {k:x.rest?'Exercise (rest day)':`Exercise plan (${x.planMin} min)`,ok:x.met,v:x.rest?'rest':x.min+' min'},
+  ];
+  return {list:L,done:L.filter(i=>i.ok).length,pct:Math.round(L.filter(i=>i.ok).length/L.length*100)};
+}
+
+/* ---------- colours ---------- */
+function limitColor(v,lim){const r=v/lim;return r<=0.8?'var(--g)':r<=1?'var(--a)':'var(--r)';}
+function goalColor(v,goal){return v>=goal?'var(--g)':v>=goal*0.5?'var(--a)':'var(--n)';}
+function limHex(v,lim){const r=v/lim;return r<=0.8?'#2E7D32':r<=1?'#D97706':'#C62828';}
+function goalHex(v,goal){return v>=goal?'#2E7D32':v>=goal*0.5?'#D97706':'#94A3B8';}
+
+/* ---------- charts (inline SVG) ---------- */
+function barChart(vals,labels,o={}){
+  const W=340,H=o.h||150,pl=30,pb=20,pt=12,pr=6;
+  const lim=o.limit??null,goal=o.goal??null;
+  const max=Math.max(lim||0,goal||0,...vals.map(v=>v||0),1)*1.15;
+  const n=Math.max(vals.length,1),bw=(W-pl-pr)/n,ih=H-pt-pb;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let i=0;i<=3;i++){const y=pt+ih*(1-i/3);s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text x="${pl-4}" y="${y+3}" text-anchor="end">${fmt(max*i/3,max<10?1:0)}</text>`;}
+  const step=Math.ceil(n/10);
+  vals.forEach((v,i)=>{
+    const x=pl+i*bw;
+    if(v!=null&&v>0){const bh=ih*v/max;const c=typeof o.color==='function'?o.color(v):(o.color||'#2E7D32');
+      s+=`<rect x="${x+bw*.18}" y="${pt+ih-bh}" width="${bw*.64}" height="${bh}" rx="2" fill="${c}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>`;
+      if(n<=8)s+=`<text x="${x+bw/2}" y="${pt+ih-bh-3}" text-anchor="middle">${fmt(v,v>=100?0:1)}</text>`;}
+    if(i%step===0)s+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(labels[i])}</text>`;
+  });
+  const ref=(val,col,txt)=>{const y=pt+ih*(1-val/max);s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${col}" stroke-dasharray="4 3" stroke-width="1.2"/><text x="${pl+3}" y="${y-3}" style="fill:${col}">${txt}</text>`;};
+  if(lim!=null)ref(lim,'#C62828','limit '+fmt(lim));
+  if(goal!=null)ref(goal,'#2E7D32','target '+fmt(goal));
+  return s+'</svg>';
+}
+function lineChart(vals,labels,o={}){
+  const W=340,H=o.h||150,pl=34,pb=20,pt=12,pr=8;
+  const pts=vals.map((v,i)=>[i,v]).filter(p=>p[1]!=null);
+  if(!pts.length)return '<div class="mut">No data yet.</div>';
+  let mn=Math.min(...pts.map(p=>p[1])),mx=Math.max(...pts.map(p=>p[1]));
+  if(mx-mn<2){mn-=1;mx+=1;} const pad=(mx-mn)*.15;mn-=pad;mx+=pad;
+  const n=Math.max(vals.length-1,1),ih=H-pt-pb,X=i=>pl+(W-pl-pr)*i/n,Y=v=>pt+ih*(1-(v-mn)/(mx-mn));
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3,y=Y(v);s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text x="${pl-4}" y="${y+3}" text-anchor="end">${fmt(v)}</text>`;}
+  s+=`<polyline fill="none" stroke="${o.color||'#2E7D32'}" stroke-width="2" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  pts.forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${o.color||'#2E7D32'}"><title>${esc(labels[p[0]])}: ${fmt(p[1])}</title></circle>`);
+  const step=Math.ceil(vals.length/8);
+  labels.forEach((l,i)=>{if(i%step===0)s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`;});
+  return s+'</svg>';
+}
+function ring(pct){
+  const r=34,c=2*Math.PI*r,col=pct>=80?'#2E7D32':pct>=50?'#D97706':'#94A3B8';
+  return `<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#EEF0F2" stroke-width="8"/>
+  <circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*pct/100} ${c}" transform="rotate(-90 42 42)"/>
+  <text x="42" y="47" text-anchor="middle" font-size="17" font-weight="700" fill="#1F2937">${pct}%</text></svg>`;
+}
+function pbar(v,max,col){return `<div class="bar"><i style="width:${Math.min(100,max?v/max*100:0)}%;background:${col}"></i></div>`;}
+
+/* ---------- navigation ---------- */
+const ICON={
+ dash:'<path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/>',
+ food:'<path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>',
+ ex:'<path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9 1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/>',
+ rep:'<path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/>',
+ lip:'<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/>',
+ set:'<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>'
+};
+const TABS=[['dash','Dashboard'],['food','Food'],['ex','Exercise'],['rep','Reports'],['lip','Cholesterol'],['set','Settings']];
+function renderTabs(){
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24" fill="currentColor">${ICON[k]}</svg>${l}</button>`).join('');
+}
+function go(tab){UI.tab=tab;if(tab==='food')UI.foodView='diary';render();window.scrollTo(0,0);}
+function render(){
+  renderTabs();
+  $('dayPill').textContent=dayLabel(today());
+  const titles={dash:'Dashboard',food:UI.foodView==='db'?'Food database':'Food diary',ex:'Exercise',rep:'Weekly reports',lip:'Cholesterol profile',set:'Settings'};
+  $('ttl').textContent=titles[UI.tab];
+  const V={dash:vDash,food:()=>UI.foodView==='db'?vFoodDb():vFood(),ex:vEx,rep:vRep,lip:vLip,set:vSet}[UI.tab];
+  $('view').innerHTML=V();
+}
+function dateBar(){
+  return `<div class="datebar"><button class="btn" onclick="shiftDate(-1)">‹</button>
+  <input type="date" value="${UI.date}" onchange="if(this.value){UI.date=this.value;render()}">
+  <button class="btn" onclick="shiftDate(1)">›</button>${UI.date!==today()?`<button class="btn sm" onclick="UI.date=today();render()">Today</button>`:''}</div>
+  <div class="mut" style="margin:-6px 0 10px;text-align:center">${nice(UI.date)} · ${dayLabel(UI.date)}</div>`;
+}
+function shiftDate(n){UI.date=addDays(UI.date,n);render();}
+
+/* ============ DASHBOARD ============ */
+function vDash(){
+  const d=today(),st=S.settings,t=totals(d),x=exDay(d),rec=dayRec(d),tk=tasks(d),day=pDay(d);
+  const satPctE=t.kcal>0?t.sat*9/t.kcal*100:0;
+  let h=`<div class="card"><div class="row"><div class="sp"><div class="mut">${nice(d)}</div>
+   <div class="big">${day<1?'Not started':day>90?'Complete':'Day '+day}<small class="mut" style="font-size:14px;font-weight:500"> ${day>=1&&day<=90?'of 90 · week '+pWeek(day):''}</small></div>
+   ${pbar(Math.min(Math.max(day,0),90),90,'var(--g)')}<div class="mut" style="margin-top:6px">Daily tasks: ${tk.done} of ${tk.list.length} done</div></div>${ring(tk.pct)}</div></div>`;
+
+  h+=`<div class="card"><div class="row"><h2 class="sp" style="margin:0">Saturated fat</h2><span class="tag ${t.sat>st.sat?'t-red':t.sat>st.sat*.8?'t-amb':'t-ok'}">${t.sat>st.sat?'Over limit':t.sat>st.sat*.8?'Near limit':'Within limit'}</span></div>
+   <div class="row" style="margin:6px 0"><div class="big" style="color:${limitColor(t.sat,st.sat)}">${fmt(t.sat)}</div><div class="mut">/ ${st.sat} g limit · ${fmt(satPctE)}% of today's kcal</div></div>
+   ${pbar(t.sat,st.sat,limitColor(t.sat,st.sat))}
+   ${t.sat>st.sat?`<div class="warn">⚠ Saturated fat is ${fmt(t.sat-st.sat)} g over today's limit. Check chutney, ghee, coconut and fried items.</div>`:''}</div>`;
+
+  const tile=(lab,v,unit,max,col,extra='')=>`<div class="tile"><div class="lab">${lab}</div><div class="val">${v}<small> ${unit}</small></div>${max!=null?pbar(+String(v).replace(/[^\d.]/g,'')||0,max,col):''}${extra}</div>`;
+  h+=`<div class="grid2" style="margin-bottom:12px">
+   ${tile('Total fat',fmt(t.fat),'g',null)}
+   ${tile('Dietary fibre',fmt(t.fib),'/ '+st.fibMin+'–'+st.fibMax+' g',st.fibMin,goalColor(t.fib,st.fibMin))}
+   ${tile('Calories',fmt(t.kcal,0),'/ '+st.kcal+' kcal',st.kcal,t.kcal>st.kcal*1.1?'var(--a)':'var(--g)')}
+   ${tile('Protein',fmt(t.prot),'/ '+st.prot+' g',st.prot,goalColor(t.prot,st.prot))}
+   <div class="tile"><div class="lab">Water</div><div class="val">${(rec.water/1000).toFixed(2)}<small> / ${(st.water/1000).toFixed(1)} L</small></div>${pbar(rec.water,st.water,goalColor(rec.water,st.water))}
+     <div class="row" style="margin-top:7px"><button class="btn sm" onclick="addWater(-250)">−250</button><button class="btn sm pri" onclick="addWater(250)">+250 ml</button></div></div>
+   <div class="tile"><div class="lab">Weight</div><div class="val">${rec.weight!=null?fmt(rec.weight):'–'}<small> kg</small></div>
+     <button class="btn sm" style="margin-top:7px" onclick="askWeight('${d}')">${rec.weight!=null?'Edit':'Log weight'}</button></div>
+   ${tile('Walking / cycling',x.cardio,'min',Math.max(x.planMin-x.planStr,1),goalColor(x.cardio,Math.max(x.planMin-x.planStr,1)))}
+   ${tile('Strength training',x.str,'min'+(x.planStr?' / '+x.planStr:''),x.planStr||null,goalColor(x.str,x.planStr||1))}
+  </div>`;
+
+  h+=`<div class="card"><h2>Today's checklist</h2>${tk.list.map(i=>`<div class="task"><b class="${i.ok?'y':'x'}">${i.ok?'✓':'·'}</b><span class="sp">${i.k}</span><span class="mut">${i.v}</span></div>`).join('')}
+   <div class="row" style="margin-top:10px"><button class="btn pri" onclick="go('food')">Log food</button><button class="btn" onclick="UI.date=today();go('ex')">Log exercise</button></div></div>`;
+
+  const days=[...Array(7)].map((_,i)=>addDays(d,i-6)),T=days.map(totals);
+  h+=`<div class="card"><h2>Last 7 days — saturated fat (g)</h2>${barChart(T.map(x=>x.n?x.sat:null),days.map(short),{limit:st.sat,color:v=>limHex(v,st.sat)})}
+   <h3>Dietary fibre (g)</h3>${barChart(T.map(x=>x.n?x.fib:null),days.map(short),{goal:st.fibMin,color:v=>goalHex(v,st.fibMin)})}</div>`;
+  h+=`<div class="note">${DISCLAIMER}</div>`;
+  return h;
+}
+function addWater(ml){const d=today();setDay(d,{water:Math.max(0,dayRec(d).water+ml)});render();}
+function askWeight(date){const cur=dayRec(date).weight;const v=prompt('Weight (kg) for '+short(date),cur??S.settings.weight);if(v===null)return;const n=num(v);setDay(date,{weight:n});render();}
+
+/* ============ FOOD DIARY ============ */
+function vFood(){
+  const d=UI.date,st=S.settings,t=totals(d);
+  let h=dateBar();
+  h+=`<div class="card"><div class="row"><h2 class="sp" style="margin:0">Day totals</h2><button class="btn sm" onclick="UI.foodView='db';render()">Food database</button></div>
+   <div class="grid2" style="margin-top:10px;grid-template-columns:repeat(3,1fr);gap:8px">
+    <div><div class="mut">Calories</div><b>${fmt(t.kcal,0)}</b> kcal</div>
+    <div><div class="mut">Sat fat</div><b style="color:${limitColor(t.sat,st.sat)}">${fmt(t.sat)}</b> / ${st.sat} g</div>
+    <div><div class="mut">Fibre</div><b style="color:${goalColor(t.fib,st.fibMin)}">${fmt(t.fib)}</b> g</div>
+    <div><div class="mut">Total fat</div><b>${fmt(t.fat)}</b> g</div>
+    <div><div class="mut">Protein</div><b>${fmt(t.prot)}</b> g</div>
+    <div><div class="mut">Carbs</div><b>${fmt(t.carb)}</b> g</div>
+    <div><div class="mut">Unsat. fat</div><b>${fmt(t.unsat)}</b> g</div>
+    <div><div class="mut">Trans fat</div><b>${fmt(t.trans,2)}</b> g</div>
+    <div><div class="mut">Oats/Flax/Nuts</div><b>${fmt(t.oats,0)}/${fmt(t.flax,0)}/${fmt(t.nuts,0)}</b> g</div>
+   </div>${t.sat>st.sat?`<div class="warn">⚠ Over the saturated fat limit by ${fmt(t.sat-st.sat)} g.</div>`:''}
+   ${t.est?'<div class="mut" style="margin-top:8px"><span class="tag t-est">EST</span> Includes estimated values.</div>':''}</div>`;
+  for(const [m,lab] of MEALS){
+    const es=S.entries.filter(e=>e.date===d&&e.meal===m);
+    if(m==='other'&&!es.length)continue;
+    const mk=es.reduce((a,e)=>a+e.kcal,0),ms=es.reduce((a,e)=>a+e.sat,0);
+    h+=`<div class="card"><div class="row"><h2 class="sp" style="margin:0">${lab}</h2><span class="mut">${fmt(mk,0)} kcal · SF ${fmt(ms)} g</span><button class="btn sm pri" onclick="openAdd('${m}')">+ Add</button></div>
+     ${es.length?`<div class="list" style="margin-top:6px">${es.map(e=>`<div onclick="openEdit('${e.id}')" style="cursor:pointer"><div class="sp"><div class="nm">${esc(e.name)} ${e.manual?'<span class="tag t-man">EDITED</span>':e.est?'<span class="tag t-est">EST</span>':''}</div>
+      <div class="mut">${fmt(e.qty,2)} ${e.unit} (${fmt(e.grams,0)} g) · ${fmt(e.kcal,0)} kcal · SF ${fmt(e.sat)} · fibre ${fmt(e.fib)} · P ${fmt(e.prot)}</div></div>
+      <button class="btn sm ghost dan" onclick="event.stopPropagation();delEntry('${e.id}')">✕</button></div>`).join('')}</div>`:'<div class="mut" style="margin-top:6px">Nothing logged.</div>'}</div>`;
+  }
+  return h;
+}
+function delEntry(id){if(!confirm('Delete this food entry?'))return;S.entries=S.entries.filter(e=>e.id!==id);save();render();toast('Deleted');}
+
+/* --- add / edit food entry (modal) --- */
+function openModal(html){$('sheet').innerHTML=html;$('modal').classList.remove('hidden');}
+function closeModal(){$('modal').classList.add('hidden');UI.add=null;}
+function openAdd(meal){UI.add={meal,entryId:null,food:null,q:'',cat:''};drawPicker();}
+function drawPicker(){
+  const a=UI.add;
+  openModal(`<div class="row"><h2 class="sp">Add to ${MEALS.find(m=>m[0]===a.meal)[1]}</h2><button class="btn sm ghost" onclick="closeModal()">Close</button></div>
+   <input id="pq" placeholder="Search foods…" value="${esc(a.q)}" oninput="UI.add.q=this.value;drawPickList()" autocomplete="off">
+   <div class="chips" style="margin:8px 0"><span class="chip ${!a.cat?'on':''}" onclick="UI.add.cat='';drawPicker()">All</span>${Object.entries(CAT).map(([k,l])=>`<span class="chip ${a.cat===k?'on':''}" onclick="UI.add.cat='${k}';drawPicker()">${l}</span>`).join('')}</div>
+   <div id="plist" class="pick"></div>
+   <button class="btn" style="margin-top:10px;width:100%" onclick="closeModal();UI.foodView='db';render();editFood(null)">+ Create a new food</button>`);
+  drawPickList();
+}
+function drawPickList(){
+  const a=UI.add,q=a.q.trim().toLowerCase();
+  let L=S.foods.filter(f=>(!a.cat||f.cat===a.cat)&&(!q||f.name.toLowerCase().includes(q)));
+  L.sort((x,y)=>(y.meals.includes(a.meal)-x.meals.includes(a.meal))||x.name.localeCompare(y.name));
+  $('plist').innerHTML=L.map(f=>`<div onclick="pickFood('${f.id}')"><div class="nm">${esc(f.name)} ${f.est?'<span class="tag t-est">EST</span>':'<span class="tag t-ok">VERIFIED</span>'}</div>
+   <div class="mut">per 100 ${f.unit}: ${fmt(f.kcal,0)} kcal · fat ${fmt(f.fat)} · SF ${fmt(f.sat)} · fibre ${fmt(f.fib)} · ${esc(f.servL)}</div></div>`).join('')||'<div class="mut">No match. Create a new food below.</div>';
+}
+function pickFood(id){UI.add.food=foodById(id);drawQty(null);}
+function unitOptions(f,sel){
+  const opts=[[f.unit,f.unit==='ml'?'ml':'grams'],['serving','serving ('+fmt(f.servG,0)+' '+f.unit+')']];
+  if(f.pieceG)opts.push(['piece','piece ('+fmt(f.pieceG,1)+' g)']);
+  if(f.unit==='ml')opts.push(['g','grams']);
+  return opts.map(([v,l])=>`<option value="${v}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('');
+}
+function drawQty(entry){
+  const a=UI.add,f=a.food;
+  const qty=entry?entry.qty:1,unit=entry?entry.unit:'serving',meal=entry?entry.meal:a.meal;
+  openModal(`<div class="row"><h2 class="sp">${esc(f.name)}</h2><button class="btn sm ghost" onclick="closeModal()">Close</button></div>
+   ${f.est?'<div class="mut"><span class="tag t-est">EST</span> Estimated values — correct in the food database or override below.</div>':''}
+   ${f.note?`<div class="note" style="margin-top:6px">${esc(f.note)}</div>`:''}
+   <div class="fg3"><div><label class="f">Quantity</label><input id="qq" inputmode="decimal" value="${qty}" oninput="qPrev()"></div>
+   <div><label class="f">Unit</label><select id="qu" onchange="qPrev()">${unitOptions(f,unit)}</select></div>
+   <div><label class="f">Meal</label><select id="qm">${MEALS.map(([k,l])=>`<option value="${k}" ${k===meal?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div class="chips" style="margin-top:8px">${[0.5,1,1.5,2,3].map(v=>`<span class="chip" onclick="$('qq').value=${v};qPrev()">${v}×</span>`).join('')}</div>
+   <div id="qprev" class="card" style="margin:10px 0;background:#FAFAFA"></div>
+   <label class="row" style="font-size:14px"><input type="checkbox" id="qo" style="width:auto" ${entry?.manual?'checked':''} onchange="qPrev(true)"> Override nutrition values manually</label>
+   <div id="qov"></div>
+   <div class="row" style="margin-top:12px">${entry?`<button class="btn dan" onclick="delEntry('${entry.id}');closeModal()">Delete</button>`:''}<span class="sp"></span><button class="btn pri" onclick="saveEntry()">${entry?'Save changes':'Add'}</button></div>`);
+  a.entry=entry||null;
+  qPrev(true,entry&&entry.manual?entry:null);
+}
+const OV_FIELDS=[['kcal','kcal'],['fat','Total fat g'],['sat','Sat fat g'],['trans','Trans fat g'],['prot','Protein g'],['carb','Carbs g'],['fib','Fibre g']];
+function qCalc(){
+  const f=UI.add.food,unit=$('qu').value,qty=num($('qq').value)||0;
+  const g=gramsFor(f,qty,unit==='g'&&f.unit==='ml'?'g':unit);
+  return {qty,unit,grams:g,n:nutr(f,g)};
+}
+function qPrev(redrawOv,pref){
+  const c=qCalc(),n=c.n,st=S.settings;
+  $('qprev').innerHTML=`<div class="mut">${fmt(c.grams,0)} ${UI.add.food.unit} total</div>
+   <div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:13px">
+   <div><div class="mut">kcal</div><b>${fmt(n.kcal,0)}</b></div><div><div class="mut">Fat</div><b>${fmt(n.fat)}</b></div>
+   <div><div class="mut">Sat fat</div><b style="color:${n.sat>st.sat*.3?'var(--a)':'inherit'}">${fmt(n.sat)}</b></div><div><div class="mut">Fibre</div><b>${fmt(n.fib)}</b></div>
+   <div><div class="mut">Protein</div><b>${fmt(n.prot)}</b></div><div><div class="mut">Carbs</div><b>${fmt(n.carb)}</b></div>
+   <div><div class="mut">Unsat.*</div><b>${fmt(unsatOf(n))}</b></div><div><div class="mut">Trans</div><b>${n.trans==null?'n/a':fmt(n.trans,2)}</b></div></div>
+   <div class="mut" style="margin-top:4px">* unsaturated = total − saturated − trans (derived)</div>`;
+  if(redrawOv){
+    const on=$('qo').checked,src=pref||n;
+    $('qov').innerHTML=on?`<div class="fg3">${OV_FIELDS.map(([k,l])=>`<div><label class="f">${l}</label><input id="ov_${k}" inputmode="decimal" value="${src[k]==null?'':r1(src[k])}"></div>`).join('')}</div>`:'';
+  }
+}
+function saveEntry(){
+  const a=UI.add,f=a.food,c=qCalc();
+  if(!(c.qty>0)){toast('Enter a quantity');return;}
+  let n=c.n,manual=false;
+  if($('qo').checked){manual=true;n={...n};for(const [k] of OV_FIELDS){const v=num($('ov_'+k).value);n[k]=k==='trans'?v:(v??0);}n.unsat=null;}
+  const e={id:a.entry?a.entry.id:uid('e'),date:a.entry?a.entry.date:UI.date,meal:$('qm').value,foodId:f.id.startsWith('tmp')?(a.entry?.foodId||null):f.id,name:f.name,cat:f.cat,
+    qty:c.qty,unit:c.unit,grams:c.grams,kcal:n.kcal,fat:n.fat,sat:n.sat,trans:n.trans,unsat:n.unsat,prot:n.prot,carb:n.carb,fib:n.fib,est:f.est,manual,at:a.entry?.at||Date.now()};
+  if(a.entry)S.entries=S.entries.map(x=>x.id===e.id?e:x);else S.entries.push(e);
+  save();closeModal();render();toast(a.entry?'Updated':'Added');
+}
+function openEdit(id){
+  const e=S.entries.find(x=>x.id===id);if(!e)return;
+  let f=e.foodId&&foodById(e.foodId);
+  if(!f){ // food removed from DB: rebuild a per-100 g profile from the entry snapshot
+    const k=e.grams?100/e.grams:0;
+    f={id:'tmp',name:e.name,cat:e.cat,unit:'g',kcal:e.kcal*k,fat:e.fat*k,sat:e.sat*k,trans:e.trans==null?null:e.trans*k,unsat:null,prot:e.prot*k,carb:e.carb*k,fib:e.fib*k,servG:e.grams||100,servL:'logged amount',pieceG:null,est:e.est,meals:[],note:'Original food no longer in database.'};
+  }
+  UI.add={meal:e.meal,food:f,q:'',cat:''};
+  drawQty(e);
+}
+
+/* ============ FOOD DATABASE ============ */
+function vFoodDb(){
+  const q=UI.dbq.toLowerCase();
+  const L=S.foods.filter(f=>(!UI.dbcat||f.cat===UI.dbcat)&&(!q||f.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="row" style="margin-bottom:10px"><button class="btn" onclick="UI.foodView='diary';render()">‹ Diary</button><span class="sp"></span><button class="btn pri" onclick="editFood(null)">+ New food</button></div>
+  <div class="note" style="margin-bottom:10px">Starter values are typical home-recipe <b>estimates</b> per 100 g/ml (marked EST). Recipes and oil vary — correct any item from a pack label or nutrition table, and untick “Estimated” once checked. Changes apply to new entries; past entries keep the values they were logged with.</div>
+  <input placeholder="Search…" value="${esc(UI.dbq)}" oninput="UI.dbq=this.value;clearTimeout(window._dq);window._dq=setTimeout(()=>{render();const i=document.querySelector('main input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+  <div class="chips" style="margin:8px 0"><span class="chip ${!UI.dbcat?'on':''}" onclick="UI.dbcat='';render()">All</span>${Object.entries(CAT).map(([k,l])=>`<span class="chip ${UI.dbcat===k?'on':''}" onclick="UI.dbcat='${k}';render()">${l}</span>`).join('')}</div>
+  <div class="card list">${L.map(f=>`<div onclick="editFood('${f.id}')" style="cursor:pointer"><div class="sp"><div class="nm">${esc(f.name)} ${f.est?'<span class="tag t-est">EST</span>':'<span class="tag t-ok">VERIFIED</span>'} ${f.custom?'<span class="tag t-n">CUSTOM</span>':''}</div>
+   <div class="mut">${CAT[f.cat]||f.cat} · per 100 ${f.unit}: ${fmt(f.kcal,0)} kcal, fat ${fmt(f.fat)}, SF ${fmt(f.sat)}, P ${fmt(f.prot)}, C ${fmt(f.carb)}, fibre ${fmt(f.fib)}</div></div></div>`).join('')||'<div class="mut">No foods.</div>'}</div>
+  <div class="mut">${S.foods.length} foods</div>`;
+}
+const FOOD_NUM=[['kcal','kcal'],['fat','Total fat g'],['sat','Saturated fat g'],['trans','Trans fat g (optional)'],['unsat','Unsaturated fat g (optional)'],['prot','Protein g'],['carb','Carbohydrate g'],['fib','Dietary fibre g']];
+function editFood(id){
+  const f=id?foodById(id):{id:null,name:'',cat:'other',meals:[],unit:'g',kcal:'',fat:'',sat:'',trans:null,unsat:null,prot:'',carb:'',fib:'',servG:100,servL:'1 serving',pieceG:null,est:true,note:'',custom:true};
+  openModal(`<div class="row"><h2 class="sp">${id?'Edit food':'New food'}</h2><button class="btn sm ghost" onclick="closeModal()">Close</button></div>
+   <label class="f">Name</label><input id="fn" value="${esc(f.name)}">
+   <div class="fg"><div><label class="f">Category</label><select id="fc">${Object.entries(CAT).map(([k,l])=>`<option value="${k}" ${k===f.cat?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div><label class="f">Values are per 100</label><select id="fu"><option value="g" ${f.unit==='g'?'selected':''}>g</option><option value="ml" ${f.unit==='ml'?'selected':''}>ml</option></select></div></div>
+   <div class="fg">${FOOD_NUM.map(([k,l])=>`<div><label class="f">${l}</label><input id="fv_${k}" inputmode="decimal" value="${f[k]??''}"></div>`).join('')}</div>
+   <div class="fg3"><div><label class="f">Serving size (g/ml)</label><input id="fsg" inputmode="decimal" value="${f.servG??''}"></div>
+   <div><label class="f">Serving label</label><input id="fsl" value="${esc(f.servL)}"></div>
+   <div><label class="f">Grams per piece</label><input id="fpg" inputmode="decimal" value="${f.pieceG??''}" placeholder="optional"></div></div>
+   <label class="f">Usual meals</label><div class="chips">${MEALS.slice(0,5).map(([k,l])=>`<label class="chip"><input type="checkbox" class="fm" value="${k}" style="width:auto;margin-right:4px" ${f.meals.includes(k)?'checked':''}>${l}</label>`).join('')}</div>
+   <label class="f">Source / notes</label><textarea id="fno" rows="2">${esc(f.note)}</textarea>
+   <label class="row" style="margin-top:8px;font-size:14px"><input type="checkbox" id="fe" style="width:auto" ${f.est?'checked':''}> Estimated value (untick once checked against a label or table)</label>
+   <div class="row" style="margin-top:12px">${id?`<button class="btn dan" onclick="delFood('${id}')">Delete</button>`:''}<span class="sp"></span><button class="btn pri" onclick="saveFood(${id?`'${id}'`:'null'})">Save</button></div>`);
+}
+function saveFood(id){
+  const name=$('fn').value.trim();if(!name){toast('Name required');return;}
+  const f={id:id||uid('c'),name,cat:$('fc').value,unit:$('fu').value,meals:[...document.querySelectorAll('.fm:checked')].map(x=>x.value),
+    servG:num($('fsg').value)||100,servL:$('fsl').value.trim()||'1 serving',pieceG:num($('fpg').value),est:$('fe').checked,note:$('fno').value.trim(),
+    custom:id?(foodById(id)?.custom??true):true};
+  for(const [k] of FOOD_NUM){const v=num($('fv_'+k).value);f[k]=(k==='trans'||k==='unsat')?v:(v??0);}
+  if(f.sat>f.fat){toast('Saturated fat cannot exceed total fat');return;}
+  if(id)S.foods=S.foods.map(x=>x.id===id?f:x);else S.foods.push(f);
+  save();closeModal();render();toast('Food saved');
+}
+function delFood(id){if(!confirm('Delete this food from the database? Past diary entries are kept.'))return;S.foods=S.foods.filter(f=>f.id!==id);save();closeModal();render();}
+
+/* ============ EXERCISE ============ */
+function vEx(){
+  const d=UI.date,x=exDay(d),day=pDay(d),st=S.settings;
+  let h=dateBar();
+  h+=`<div class="card"><div class="row"><h2 class="sp" style="margin:0">Plan · ${DOW[dow(d)]}</h2><span class="tag ${x.met?'t-ok':'t-n'}">${x.rest?'Rest day':x.met?'Completed':'Pending'}</span></div>
+   <div class="list" style="margin-top:6px">${x.plan.map(([t,m])=>{const done=x.logs.filter(l=>l.type===t).reduce((a,l)=>a+l.min,0);
+     return `<div><div class="sp"><div class="nm">${EX[t].l} – ${m} min</div><div class="mut">≈ ${fmt(kcalBurn(t,m),0)} kcal · done ${done} min</div></div>
+     <button class="btn sm ${done>=m?'':'pri'}" onclick="addEx('${t}',${m})" ${x.rest?'disabled':''}>${done>=m?'+ again':'Mark done'}</button></div>`;}).join('')}</div>
+   <label class="row" style="margin-top:8px;font-size:14px"><input type="checkbox" style="width:auto" ${x.rest?'checked':''} onchange="setDay(UI.date,{rest:this.checked});render()"> Mark as rest day (illness, travel, recovery)</label></div>`;
+
+  h+=`<div class="card"><h2>Logged activity</h2>${x.logs.length?`<div class="list">${x.logs.map(l=>`<div><div class="sp"><div class="nm">${EX[l.type]?.l||l.type}</div><div class="mut">${l.min} min · ≈ ${fmt(l.kcal,0)} kcal (est.)${l.note?' · '+esc(l.note):''}</div></div>
+     <button class="btn sm" onclick="editEx('${l.id}')">Edit</button><button class="btn sm ghost dan" onclick="delEx('${l.id}')">✕</button></div>`).join('')}</div>
+     <div class="mut" style="margin-top:6px">Total ${x.min} min (walking/cycling ${x.cardio}, strength ${x.str}) · ≈ ${fmt(x.kcal,0)} kcal</div>`:'<div class="mut">Nothing logged.</div>'}
+   <h3>Add activity</h3><div class="fg3"><div style="grid-column:span 2"><select id="xt">${Object.entries(EX).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('')}</select></div>
+   <div><input id="xm" inputmode="numeric" placeholder="min"></div></div>
+   <button class="btn pri" style="margin-top:8px;width:100%" onclick="addEx($('xt').value,num($('xm').value))">Add</button>
+   <div class="mut" style="margin-top:6px">Calories burned are estimates: MET × ${st.weight} kg × hours.</div></div>`;
+
+  // weekly calendar (Mon..Sun of selected date's week)
+  const off=(dow(d)+6)%7,mon=addDays(d,-off),wk=[...Array(7)].map((_,i)=>addDays(mon,i));
+  h+=`<div class="card"><h2>This week</h2><div class="cal">${wk.map(w=>{const e=exDay(w),fut=w>today();
+     const bg=e.rest?'#F1F5F9':e.met?'var(--g2)':fut?'#fff':'var(--r2)';
+     return `<div style="background:${bg};${w===d?'border-color:var(--g)':''}" onclick="UI.date='${w}';render()"><div class="d">${DOW[dow(w)]}</div><div>${short(w).split(' ')[0]}</div>
+       <div style="font-size:10px">${e.plan.map(p=>EX[p[0]].l.split(' ')[0]).join('+')}</div><div><b>${e.rest?'Rest':e.min+'′'}</b></div></div>`;}).join('')}</div>
+   ${barChart(wk.map(w=>exDay(w).min||null),wk.map(w=>DOW[dow(w)]),{color:'#2E7D32',h:130})}
+   <div class="mut">Week total ${wk.reduce((a,w)=>a+exDay(w).min,0)} min of ${wk.reduce((a,w)=>a+exDay(w).planMin,0)} planned · ${wk.filter(w=>exDay(w).met&&!exDay(w).rest).length} workouts completed</div></div>`;
+
+  h+=`<div class="card"><h2>Progression · programme week ${pWeek(Math.max(day,1))}</h2><div>${progressionTip(pWeek(Math.max(day,1)))}</div>
+   <h3>Safety reminders</h3>${SAFETY.map(s=>`<div class="task"><b class="x">!</b><span>${s}</span></div>`).join('')}</div>`;
+  return h;
+}
+function addEx(type,min){
+  if(!(min>0)){toast('Enter minutes');return;}
+  S.ex.push({id:uid('x'),date:UI.date,type,min:Math.round(min),kcal:kcalBurn(type,min),note:''});save();render();toast('Logged '+min+' min');
+}
+function editEx(id){
+  const l=S.ex.find(x=>x.id===id);if(!l)return;
+  const v=prompt('Minutes for '+(EX[l.type]?.l||l.type),l.min);if(v===null)return;const m=num(v);
+  if(!(m>0)){toast('Invalid minutes');return;}
+  l.min=Math.round(m);l.kcal=kcalBurn(l.type,l.min);save();render();
+}
+function delEx(id){if(!confirm('Delete this activity?'))return;S.ex=S.ex.filter(x=>x.id!==id);save();render();}
+
+/* ============ REPORTS ============ */
+function summaries(){
+  const last=Math.min(90,pDay(today())),out=[];
+  for(let i=1;i<=last;i++){const date=addDays(S.settings.start,i-1);out.push({day:i,date,t:totals(date),x:exDay(date),d:dayRec(date),pct:tasks(date).pct});}
+  return out;
+}
+function weeks(sm){
+  const W=[];
+  for(let w=1;w<=13;w++){
+    const ds=sm.filter(s=>pWeek(s.day)===w);if(!ds.length)continue;
+    const lg=ds.filter(s=>s.t.n>0),avg=k=>lg.length?lg.reduce((a,s)=>a+s.t[k],0)/lg.length:null;
+    const wts=ds.filter(s=>s.d.weight!=null).map(s=>s.d.weight);
+    W.push({w,from:ds[0].date,to:ds[ds.length-1].date,days:ds,n:ds.length,logged:lg.length,sat:avg('sat'),fib:avg('fib'),kcal:avg('kcal'),prot:avg('prot'),fat:avg('fat'),
+      exMin:ds.reduce((a,s)=>a+s.x.min,0),workouts:ds.filter(s=>s.x.met&&!s.x.rest).length,
+      wCount:wts.length,wStart:wts.length?wts[0]:null,wEnd:wts.length?wts[wts.length-1]:null,comp:Math.round(ds.reduce((a,s)=>a+s.pct,0)/ds.length),
+      satOk:lg.filter(s=>s.t.sat<=S.settings.sat).length});
+  }
+  return W;
+}
+function vRep(){
+  const st=S.settings,sm=summaries(),W=weeks(sm);
+  if(!W.length)return `<div class="card">The programme starts on ${nice(st.start)}. Reports appear after day 1.</div>`;
+  if(UI.week==null||!W.find(w=>w.w===UI.week))UI.week=W[W.length-1].w;
+  const R=W.find(w=>w.w===UI.week);
+  const lab=R.days.map(s=>DOW[dow(s.date)]);
+  const tile=(l,v,u,c='')=>`<div class="tile"><div class="lab">${l}</div><div class="val" ${c?`style="color:${c}"`:''}>${v}<small> ${u}</small></div></div>`;
+  const wchg=R.wCount>1?(R.wEnd-R.wStart):null;
+  let h=`<div class="chips" style="margin-bottom:10px">${W.map(w=>`<span class="chip ${w.w===UI.week?'on':''}" onclick="UI.week=${w.w};render()">Week ${w.w}</span>`).join('')}</div>
+  <div class="card"><h2>Week ${R.w} · ${short(R.from)} – ${short(R.to)}</h2><div class="mut" style="margin:-6px 0 10px">Food logged on ${R.logged} of ${R.n} days. Averages use logged days only.</div>
+   <div class="grid2">
+    ${tile('Avg saturated fat',fmt(R.sat),'g/day',R.sat!=null?limitColor(R.sat,st.sat):'')}
+    ${tile('Avg dietary fibre',fmt(R.fib),'g/day',R.fib!=null?goalColor(R.fib,st.fibMin):'')}
+    ${tile('Avg calories',fmt(R.kcal,0),'kcal')}
+    ${tile('Avg protein',fmt(R.prot),'g/day')}
+    ${tile('Exercise',R.exMin,'min')}
+    ${tile('Workouts completed',R.workouts,'of '+R.days.filter(s=>!s.x.rest).length)}
+    ${tile('Weight',R.wEnd!=null?fmt(R.wEnd):'–','kg'+(wchg!=null?` (${wchg>0?'+':''}${fmt(wchg)})`:''))}
+    ${tile('Dietary compliance',R.comp,'%',R.comp>=80?'var(--g)':R.comp>=50?'var(--a)':'var(--r)')}
+   </div><div class="mut" style="margin-top:8px">Sat fat within limit on ${R.satOk} of ${R.logged} logged days. Compliance = average daily checklist completion.</div></div>
+  <div class="card"><h2>Daily — saturated fat (g)</h2>${barChart(R.days.map(s=>s.t.n?s.t.sat:null),lab,{limit:st.sat,color:v=>limHex(v,st.sat)})}
+   <h3>Dietary fibre (g)</h3>${barChart(R.days.map(s=>s.t.n?s.t.fib:null),lab,{goal:st.fibMin,color:v=>goalHex(v,st.fibMin)})}
+   <h3>Calories (kcal)</h3>${barChart(R.days.map(s=>s.t.n?s.t.kcal:null),lab,{goal:st.kcal,color:'#64748B'})}
+   <h3>Protein (g)</h3>${barChart(R.days.map(s=>s.t.n?s.t.prot:null),lab,{goal:st.prot,color:v=>goalHex(v,st.prot)})}
+   <h3>Exercise (min)</h3>${barChart(R.days.map(s=>s.x.min||null),lab,{color:'#2E7D32'})}
+   <h3>Checklist completion (%)</h3>${barChart(R.days.map(s=>s.pct||null),lab,{color:v=>v>=80?'#2E7D32':v>=50?'#D97706':'#C62828'})}</div>`;
+  const wl=W.map(w=>'W'+w.w);
+  h+=`<div class="card"><h2>Trends across weeks</h2>
+   <h3>Avg saturated fat (g/day)</h3>${barChart(W.map(w=>w.sat),wl,{limit:st.sat,color:v=>limHex(v,st.sat)})}
+   <h3>Avg fibre (g/day)</h3>${barChart(W.map(w=>w.fib),wl,{goal:st.fibMin,color:v=>goalHex(v,st.fibMin)})}
+   <h3>Exercise minutes / week</h3>${barChart(W.map(w=>w.exMin||null),wl,{goal:240,color:'#2E7D32'})}
+   <h3>Dietary compliance (%)</h3>${barChart(W.map(w=>w.comp||null),wl,{color:v=>v>=80?'#2E7D32':v>=50?'#D97706':'#C62828'})}
+   <h3>Weight (kg)</h3>${lineChart(sm.map(s=>s.d.weight),sm.map(s=>'D'+s.day))}</div>
+  <div class="card"><h2>Export</h2><div class="row" style="flex-wrap:wrap">
+   <button class="btn" onclick="csvDaily()">Daily summary CSV</button><button class="btn" onclick="csvFood()">Food log CSV</button>
+   <button class="btn" onclick="csvEx()">Exercise CSV</button><button class="btn pri" onclick="printReport()">PDF report</button></div>
+   <div class="mut" style="margin-top:6px">PDF: choose “Save as PDF” in the print dialog.</div></div>`;
+  return h;
+}
+
+/* ============ CHOLESTEROL ============ */
+const LIP=[['tc','Total cholesterol','down'],['ldl','LDL','down'],['hdl','HDL','up'],['tg','Triglycerides','down'],['nonhdl','Non-HDL','down']];
+function lipVal(r,k){return k==='nonhdl'?(r.nonhdl??(r.tc!=null&&r.hdl!=null?r.tc-r.hdl:null)):r[k];}
+function vLip(){
+  const B=S.lipids.find(l=>l.base)||S.lipids[0];
+  const F=S.lipids.filter(l=>!l.base).sort((a,b)=>a.date.localeCompare(b.date));
+  const L=F[F.length-1];
+  let h=`<div class="note" style="margin-bottom:12px">${DISCLAIMER} The app does not estimate or predict LDL change from food or exercise.</div>`;
+  h+=`<div class="card"><h2>Before vs after</h2>${L?`<table class="t"><tr><th></th><th>Baseline<br>${short(B.date)}</th><th>Latest<br>${short(L.date)}</th><th>Change</th><th>%</th></tr>
+   ${LIP.map(([k,l,dir])=>{const a=lipVal(B,k),b=lipVal(L,k);const ch=a!=null&&b!=null?b-a:null,pc=ch!=null&&a?ch/a*100:null;
+     const good=ch==null?null:(dir==='down'?ch<0:ch>0);
+     return `<tr><td>${l}${k==='ldl'&&B.ldlApprox?' *':''}${k==='nonhdl'&&B.nonhdl==null?' †':''}</td><td>${fmt(a,0)}</td><td>${fmt(b,0)}</td><td>${ch==null?'–':(ch>0?'+':'')+fmt(ch,0)}</td>
+       <td style="color:${good==null?'inherit':good?'var(--g)':'var(--r)'};font-weight:600">${pc==null?'–':(pc>0?'↑ +':'↓ −')+fmt(Math.abs(pc),1)+'%'}</td></tr>`;}).join('')}</table>
+   <div class="mut" style="margin-top:6px">mg/dL. ${B.ldlApprox?'* Baseline LDL is approximate, so its % change is approximate. ':''}† Calculated as total − HDL when not entered.</div>
+   ${lipChart(B,L)}`
+   :`<div class="mut">Add your repeat lipid profile (after ~90 days) to see a before/after comparison with % changes.</div>`}
+   <button class="btn pri" style="margin-top:10px;width:100%" onclick="editLip(null)">+ Add lipid result</button></div>`;
+  h+=`<div class="card"><h2>All records</h2><div class="list">${[B,...F.slice().reverse()].filter(Boolean).map(r=>`<div onclick="editLip('${r.id}')" style="cursor:pointer"><div class="sp">
+   <div class="nm">${esc(r.label)} ${r.base?'<span class="tag t-n">BASELINE</span>':''}</div><div class="mut">${nice(r.date)}</div>
+   <div class="mut">TC ${fmt(r.tc,0)} · LDL ${r.ldlApprox?'≈':''}${fmt(r.ldl,0)} · HDL ${fmt(r.hdl,0)} · TG ${fmt(r.tg,0)} · non-HDL ${fmt(lipVal(r,'nonhdl'),0)}${r.hba1c!=null?' · HbA1c '+r.hba1c+'%':''}${r.fg!=null?' · FBS '+r.fg:''}</div>
+   ${r.note?`<div class="mut">${esc(r.note)}</div>`:''}</div><span class="mut">Edit ›</span></div>`).join('')}</div></div>`;
+  return h;
+}
+function lipChart(B,L){
+  const W=340,H=170,pl=30,pb=28,pt=12,ih=H-pt-pb,keys=LIP.filter(([k])=>lipVal(B,k)!=null||lipVal(L,k)!=null);
+  const max=Math.max(...keys.flatMap(([k])=>[lipVal(B,k)||0,lipVal(L,k)||0]),1)*1.15,gw=(W-pl)/keys.length;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" style="margin-top:10px">`;
+  for(let i=0;i<=3;i++){const y=pt+ih*(1-i/3);s+=`<line class="grid" x1="${pl}" x2="${W}" y1="${y}" y2="${y}"/><text x="${pl-4}" y="${y+3}" text-anchor="end">${fmt(max*i/3,0)}</text>`;}
+  keys.forEach(([k,l],i)=>{const x=pl+i*gw;[[lipVal(B,k),'#94A3B8',0],[lipVal(L,k),'#2E7D32',1]].forEach(([v,c,j])=>{if(v==null)return;const bh=ih*v/max;
+    s+=`<rect x="${x+gw*.15+j*gw*.36}" y="${pt+ih-bh}" width="${gw*.32}" height="${bh}" rx="2" fill="${c}"/><text x="${x+gw*.31+j*gw*.36}" y="${pt+ih-bh-3}" text-anchor="middle">${fmt(v,0)}</text>`;});
+    s+=`<text x="${x+gw/2}" y="${H-14}" text-anchor="middle">${l.replace('Total cholesterol','Total').replace('Triglycerides','TG')}</text>`;});
+  s+=`<rect x="${pl}" y="${H-9}" width="8" height="8" fill="#94A3B8"/><text x="${pl+11}" y="${H-2}">Baseline</text><rect x="${pl+60}" y="${H-9}" width="8" height="8" fill="#2E7D32"/><text x="${pl+71}" y="${H-2}">Latest</text>`;
+  return s+'</svg>';
+}
+function editLip(id){
+  const r=id?S.lipids.find(l=>l.id===id):{id:null,date:today(),label:'Day 90 review',base:false,tc:null,ldl:null,ldlApprox:false,hdl:null,tg:null,nonhdl:null,hba1c:null,fg:null,note:''};
+  const F=[['tc','Total cholesterol'],['ldl','LDL'],['hdl','HDL'],['tg','Triglycerides'],['nonhdl','Non-HDL (blank = auto)'],['hba1c','HbA1c %'],['fg','Fasting glucose']];
+  openModal(`<div class="row"><h2 class="sp">${id?'Edit':'Add'} lipid result</h2><button class="btn sm ghost" onclick="closeModal()">Close</button></div>
+   <div class="fg"><div><label class="f">Date</label><input type="date" id="ld" value="${r.date}"></div><div><label class="f">Label</label><input id="ll" value="${esc(r.label)}"></div></div>
+   <div class="fg">${F.map(([k,l])=>`<div><label class="f">${l}${k!=='hba1c'?' (mg/dL)':''}</label><input id="l_${k}" inputmode="decimal" value="${r[k]??''}"></div>`).join('')}</div>
+   <label class="row" style="margin-top:8px;font-size:14px"><input type="checkbox" id="lap" style="width:auto" ${r.ldlApprox?'checked':''}> LDL is approximate</label>
+   <label class="f">Note</label><textarea id="ln" rows="2">${esc(r.note)}</textarea>
+   <div class="row" style="margin-top:12px">${id&&!r.base?`<button class="btn dan" onclick="delLip('${id}')">Delete</button>`:''}<span class="sp"></span><button class="btn pri" onclick="saveLip(${id?`'${id}'`:'null'})">Save</button></div>`);
+}
+function saveLip(id){
+  const old=id?S.lipids.find(l=>l.id===id):null;
+  const r={id:id||uid('l'),base:old?.base||false,date:$('ld').value||today(),label:$('ll').value.trim()||'Lipid profile',ldlApprox:$('lap').checked,note:$('ln').value.trim()};
+  for(const k of ['tc','ldl','hdl','tg','nonhdl','hba1c','fg'])r[k]=num($('l_'+k).value);
+  if(id)S.lipids=S.lipids.map(l=>l.id===id?r:l);else S.lipids.push(r);
+  save();closeModal();render();toast('Saved');
+}
+function delLip(id){if(!confirm('Delete this result?'))return;S.lipids=S.lipids.filter(l=>l.id!==id);save();closeModal();render();}
+
+/* ============ SETTINGS ============ */
+const SET_F=[['kcal','Calorie target (kcal/day)'],['sat','Saturated fat limit (g/day)'],['fibMin','Fibre min (g)'],['fibMax','Fibre max (g)'],['prot','Protein target (g)'],['water','Water target (ml)'],
+ ['oatsMin','Oats min (g)'],['oatsMax','Oats max (g)'],['flax','Ground flaxseed (g)'],['veg','Vegetable servings (80 g each)'],['fruitMin','Fruit servings min (100 g)'],['fruitMax','Fruit servings max'],
+ ['nutsMin','Nuts min (g)'],['nutsMax','Nuts max (g)'],['weight','Body weight for calorie-burn estimate (kg)']];
+function vSet(){
+  const st=S.settings,day=pDay(today());
+  let h=`<div class="card"><h2>90-day programme</h2><div class="mut">Started ${nice(st.start)} · today is ${dayLabel(today())}${day>=1&&day<=90?' · '+(90-day)+' days left':''}.</div>
+   <label class="f">Start date</label><input type="date" id="sstart" value="${st.start}">
+   <div class="row" style="margin-top:10px"><button class="btn" onclick="setStart()">Update start date</button><span class="sp"></span><button class="btn dan" onclick="resetProgramme()">Start a new programme</button></div></div>`;
+  h+=`<div class="card"><h2>Daily targets</h2><div class="fg">${SET_F.map(([k,l])=>`<div><label class="f">${l}</label><input id="s_${k}" inputmode="decimal" value="${st[k]}"></div>`).join('')}</div>
+   <button class="btn" style="margin-top:10px" onclick="personaliseSat()">Set sat-fat limit from calorie target</button>
+   <div class="mut" style="margin-top:4px">Keeps the same ratio as 13 g per 2,000 kcal (≈6% of energy). Adjust with your doctor or dietitian.</div>
+   <button class="btn pri" style="margin-top:10px;width:100%" onclick="saveTargets()">Save targets</button></div>`;
+  h+=`<div class="card"><h2>Reminders</h2><div class="mut">Web apps can't reliably ring when closed, so reminders go into your phone calendar: download the .ics file and open it. You get one daily event with an alert for each time below, until day 90.</div>
+   <div class="fg3">${Object.entries(st.rem).map(([k,v])=>`<div><label class="f">${k[0].toUpperCase()+k.slice(1)}</label><input type="time" id="r_${k}" value="${v}"></div>`).join('')}</div>
+   <button class="btn pri" style="margin-top:10px;width:100%" onclick="downloadIcs()">Save times &amp; download reminders (.ics)</button></div>`;
+  h+=`<div class="card"><h2>Backup &amp; restore</h2><div class="mut">Your data is stored only in this browser on this device. Back up weekly — clearing browser data or uninstalling deletes it.</div>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="backup()">Download backup (.json)</button><button class="btn" onclick="$('fileIn').click()">Restore from backup</button></div>
+   <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn" onclick="csvDaily()">Daily CSV</button><button class="btn" onclick="csvFood()">Food CSV</button><button class="btn" onclick="csvEx()">Exercise CSV</button><button class="btn" onclick="printReport()">PDF report</button></div>
+   <div class="mut" style="margin-top:8px">Last backup: ${S.lastBackup?new Date(S.lastBackup).toLocaleString('en-IN'):'never'}</div></div>`;
+  h+=`<div class="card"><h2>About</h2><div class="mut">LDL 90 Tracker · works offline · no login, ads or subscription.</div><div class="note" style="margin-top:8px">${DISCLAIMER}</div>
+   <button class="btn dan" style="margin-top:10px" onclick="wipe()">Erase all data</button></div>`;
+  return h;
+}
+function setStart(){const v=$('sstart').value;if(!v)return;S.settings.start=v;save();render();toast('Start date updated');}
+function personaliseSat(){const k=num($('s_kcal').value)||2000;$('s_sat').value=r1(k*13/2000);toast('Limit set — tap Save targets');}
+function saveTargets(){for(const [k] of SET_F){const v=num($('s_'+k).value);if(v!=null&&v>=0)S.settings[k]=v;}save();render();toast('Targets saved');}
+function resetProgramme(){
+  if(!confirm('Start a new 90-day programme from today?'))return;
+  const clear=confirm('Also DELETE all food, exercise, water and weight logs?\n\nOK = delete logs (download a backup first)\nCancel = keep history');
+  S.settings.start=today();
+  if(clear){S.entries=[];S.ex=[];S.days={};}
+  save();render();toast('New programme started');
+}
+function wipe(){if(!confirm('Erase ALL data, including the food database? This cannot be undone.'))return;if(!confirm('Really erase everything?'))return;localStorage.removeItem(KEY);load();render();toast('Erased');}
+
+/* ============ EXPORT / BACKUP ============ */
+function download(name,text,type){
+  const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+function csv(rows){return rows.map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n')+'\r\n';}
+function csvDaily(){
+  const rows=[['day','date','kcal','total_fat_g','sat_fat_g','trans_fat_g','unsat_fat_g','protein_g','carbs_g','fibre_g','oats_g','flax_g','veg_servings','fruit_servings','nuts_g','water_ml','weight_kg','exercise_min','strength_min','exercise_kcal_est','plan_met','rest_day','checklist_pct']];
+  for(const s of summaries()){const t=s.t;rows.push([s.day,s.date,r1(t.kcal),r1(t.fat),r1(t.sat),r1(t.trans),r1(t.unsat),r1(t.prot),r1(t.carb),r1(t.fib),r1(t.oats),r1(t.flax),r1(t.veg),r1(t.fruit),r1(t.nuts),s.d.water,s.d.weight,s.x.min,s.x.str,Math.round(s.x.kcal),s.x.met?1:0,s.x.rest?1:0,s.pct]);}
+  download('ldl90-daily-'+today()+'.csv',csv(rows),'text/csv');
+}
+function csvFood(){
+  const rows=[['date','meal','food','category','quantity','unit','grams','kcal','fat_g','sat_fat_g','trans_fat_g','unsat_fat_g','protein_g','carbs_g','fibre_g','estimated','manual']];
+  for(const e of [...S.entries].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at))rows.push([e.date,e.meal,e.name,e.cat,e.qty,e.unit,r1(e.grams),r1(e.kcal),r1(e.fat),r1(e.sat),e.trans==null?'':r1(e.trans),r1(unsatOf(e)),r1(e.prot),r1(e.carb),r1(e.fib),e.est?1:0,e.manual?1:0]);
+  download('ldl90-food-'+today()+'.csv',csv(rows),'text/csv');
+}
+function csvEx(){
+  const rows=[['date','activity','minutes','kcal_est','note']];
+  for(const l of [...S.ex].sort((a,b)=>a.date.localeCompare(b.date)))rows.push([l.date,EX[l.type]?.l||l.type,l.min,Math.round(l.kcal),l.note]);
+  download('ldl90-exercise-'+today()+'.csv',csv(rows),'text/csv');
+}
+function backup(){S.lastBackup=Date.now();save();download('ldl90-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');render();}
+$('fileIn').addEventListener('change',ev=>{
+  const f=ev.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.settings||!Array.isArray(d.foods)||!Array.isArray(d.entries))throw new Error('Not an LDL 90 backup');
+    if(!confirm(`Restore backup?\n${d.entries.length} food entries, ${(d.ex||[]).length} activities.\nThis REPLACES the data on this device.`))return;
+    S=d;normalize();save();render();toast('Backup restored');}catch(e){alert('Could not restore: '+e.message);}};
+  rd.readAsText(f);ev.target.value='';
+});
+function downloadIcs(){
+  for(const k of Object.keys(S.settings.rem)){const v=$('r_'+k).value;if(v)S.settings.rem[k]=v;}save();
+  const st=S.settings,from=today()>st.start?today():st.start,left=Math.max(1,90-pDay(from)+1),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const msg={breakfast:'Breakfast — oats + flaxseed? Log it in LDL 90',lunch:'Lunch — 2 veg/keerai servings. Log it',afternoon:'Afternoon — curd/buttermilk, fruit, nuts. Log it',
+    evening:'Evening — sundal/nuts/fruit. Log it',dinner:'Dinner — log food & check sat fat',exercise:'Exercise time — check today\'s plan'};
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//LDL90 Tracker//EN\r\nCALSCALE:GREGORIAN\r\n';
+  for(const [k,t] of Object.entries(st.rem)){const [hh,mm]=t.split(':');const dt=from.replace(/-/g,'')+'T'+hh+mm+'00';
+    const end=new Date(Date.UTC(2000,0,1,+hh,+mm+10));const de=from.replace(/-/g,'')+'T'+String(end.getUTCHours()).padStart(2,'0')+String(end.getUTCMinutes()).padStart(2,'0')+'00';
+    s+=`BEGIN:VEVENT\r\nUID:ldl90-${k}-${from}@ldl90\r\nDTSTAMP:${stamp}\r\nDTSTART:${dt}\r\nDTEND:${de}\r\nRRULE:FREQ=DAILY;COUNT=${left}\r\nSUMMARY:${msg[k]}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${msg[k]}\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;}
+  s+='END:VCALENDAR\r\n';
+  download('ldl90-reminders.ics',s,'text/calendar');toast('Open the file to add to your calendar');
+}
+function printReport(){
+  const st=S.settings,sm=summaries(),W=weeks(sm),B=S.lipids.find(l=>l.base),F=S.lipids.filter(l=>!l.base).sort((a,b)=>a.date.localeCompare(b.date)),L=F[F.length-1];
+  let h=`<h1>LDL 90 Tracker — progress report</h1><div>Programme start ${nice(st.start)} · generated ${nice(today())} · ${dayLabel(today())}</div>
+   <p style="font-size:10px">${DISCLAIMER}</p>
+   <h2>Targets</h2><div>Sat fat ≤ ${st.sat} g · fibre ${st.fibMin}–${st.fibMax} g · ${st.kcal} kcal · protein ${st.prot} g · oats ${st.oatsMin}–${st.oatsMax} g · flaxseed ${st.flax} g · nuts ${st.nutsMin}–${st.nutsMax} g · water ${st.water} ml</div>
+   <h2>Weekly summary</h2><table><tr><th>Week</th><th>Dates</th><th>Days logged</th><th>Avg sat fat g</th><th>Avg fibre g</th><th>Avg kcal</th><th>Avg protein g</th><th>Exercise min</th><th>Workouts</th><th>Weight kg</th><th>Compliance %</th></tr>
+   ${W.map(w=>`<tr><td>${w.w}</td><td>${short(w.from)}–${short(w.to)}</td><td>${w.logged}/${w.n}</td><td>${fmt(w.sat)}</td><td>${fmt(w.fib)}</td><td>${fmt(w.kcal,0)}</td><td>${fmt(w.prot)}</td><td>${w.exMin}</td><td>${w.workouts}</td><td>${w.wStart!=null?fmt(w.wStart)+'→'+fmt(w.wEnd):'–'}</td><td>${w.comp}</td></tr>`).join('')}</table>
+   ${W.length?`<h2>Avg saturated fat by week (g)</h2>${barChart(W.map(w=>w.sat),W.map(w=>'W'+w.w),{limit:st.sat,color:v=>limHex(v,st.sat),h:120})}
+   <h2>Avg fibre by week (g)</h2>${barChart(W.map(w=>w.fib),W.map(w=>'W'+w.w),{goal:st.fibMin,color:v=>goalHex(v,st.fibMin),h:120})}`:''}
+   <h2>Lipid profile</h2><table><tr><th></th><th>Baseline ${B?short(B.date):''}</th><th>Latest ${L?short(L.date):''}</th><th>% change</th></tr>
+   ${LIP.map(([k,l])=>{const a=B?lipVal(B,k):null,b=L?lipVal(L,k):null;return `<tr><td>${l}</td><td>${fmt(a,0)}${k==='ldl'&&B?.ldlApprox?' (approx.)':''}</td><td>${fmt(b,0)}</td><td>${a&&b!=null?fmt((b-a)/a*100,1)+'%':'–'}</td></tr>`;}).join('')}</table>
+   <h2 class="pb">Daily log</h2><table><tr><th>Day</th><th>Date</th><th>kcal</th><th>Fat</th><th>Sat fat</th><th>Fibre</th><th>Protein</th><th>Water ml</th><th>Weight</th><th>Ex min</th><th>Checklist %</th></tr>
+   ${sm.map(s=>`<tr><td>${s.day}</td><td>${s.date}</td><td>${s.t.n?fmt(s.t.kcal,0):'–'}</td><td>${s.t.n?fmt(s.t.fat):'–'}</td><td>${s.t.n?fmt(s.t.sat):'–'}</td><td>${s.t.n?fmt(s.t.fib):'–'}</td><td>${s.t.n?fmt(s.t.prot):'–'}</td><td>${s.d.water||'–'}</td><td>${s.d.weight??'–'}</td><td>${s.x.rest?'rest':s.x.min}</td><td>${s.pct}</td></tr>`).join('')}</table>`;
+  $('print').innerHTML=h;
+  setTimeout(()=>window.print(),100);
+}
+
+/* ============ boot ============ */
+load();
+render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// refresh "today" when the app is reopened on a new day
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('modal').classList.contains('hidden'))render();});
+</script>
+</body>
+</html>
